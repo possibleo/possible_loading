@@ -1,0 +1,4 @@
+# Keep dev-only folders out of GitHub's automatic "Source code" downloads on
+# releases. The real release is the possible_loading-<version>.zip asset.
+.github export-ignore
+.gitattributes export-ignore

@@ -1,0 +1,136 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' source(none);
+@source './app';
+@source '../libs/ui';
+@import 'tw-animate-css';
+
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+
+/* Always dark: index.html sets .dark for Spartan's dark: variants, and theme.ts swaps --primary when Theme.Primary is set. */
+:root {
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --radius: 0.75rem;
+
+  --background: oklch(0.165 0.004 264);
+  --foreground: oklch(0.97 0.004 264);
+  --card: oklch(0.19 0.004 264);
+  --card-foreground: oklch(0.97 0.004 264);
+  --popover: oklch(0.21 0.004 264);
+  --popover-foreground: oklch(0.97 0.004 264);
+  --primary: #4aa8ff;
+  --primary-foreground: #04121f;
+  --secondary: oklch(0.23 0.004 264);
+  --secondary-foreground: oklch(0.97 0.004 264);
+  --muted: oklch(0.23 0.004 264);
+  --muted-foreground: oklch(0.7 0.004 264);
+  --accent: oklch(0.235 0.004 264);
+  --accent-foreground: oklch(0.97 0.004 264);
+  --destructive: oklch(0.69 0.17 22.5);
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.12);
+  --ring: #4aa8ff;
+  --subtle-foreground: oklch(0.53 0.004 264);
+  --success: #34b87c;
+  --warning: #e3a33f;
+  --danger: #dc3b42;
+  /* Text drawn straight on the background picture. */
+  --scene-foreground: oklch(0.985 0.004 264);
+}
+
+@theme inline {
+  --color-scene: var(--scene-foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-subtle: var(--subtle-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* FiveM paints the frame opaque if a colour scheme is set. */
+  html {
+    color-scheme: none !important;
+  }
+
+  html,
+  body {
+    height: 100%;
+    background: #000;
+    overflow: clip;
+  }
+
+  body {
+    @apply text-foreground font-sans antialiased select-none;
+  }
+}
+
+/* Row highlight: neutral fill on hover, accent tint sliding in from the left when selected. */
+@layer components {
+  .hl {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hl:hover {
+    background: var(--accent);
+  }
+
+  .hl::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in oklch, var(--primary) 14%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .hl[data-active='true']::before {
+    transform: scaleX(1);
+  }
+}
+
+/* Popovers grow from the trigger they hang off; give the panel .popover-panel and --popover-origin. */
+.popover-panel {
+  transform-origin: var(--popover-origin, 50% 100%);
+}
+.popover-enter {
+  animation: popover-in 200ms var(--ease-out);
+}
+.popover-leave {
+  animation: popover-in 140ms var(--ease-out) reverse forwards;
+}
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Unlayered so it beats the item's own transition-colors utility (100ms, Tailwind's default curve). */
+.hl[data-slot='item'] {
+  transition: background-color 150ms ease;
+}

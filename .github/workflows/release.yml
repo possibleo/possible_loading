@@ -1,0 +1,80 @@
+name: Release
+
+# Push a tag (git tag v1.0.0 && git push origin v1.0.0) or run it from the Actions tab.
+# Versions with a suffix (1.1.0-beta.1) are published as pre-releases.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 1.0.0'
+        required: true
+        type: string
+
+env:
+  RESOURCE: possible_loading
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Build UI
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Version
+        id: version
+        run: |
+          VERSION="${{ inputs.version || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          [[ "$VERSION" == *-* ]] && echo "PRERELEASE=true" >> "$GITHUB_OUTPUT" || echo "PRERELEASE=false" >> "$GITHUB_OUTPUT"
+
+      - name: Package
+        run: |
+          OUT="release/$RESOURCE"
+          mkdir -p "$OUT/web/dist"
+          cp -r client server config locales media fxmanifest.lua README.md LICENSE "$OUT/"
+          cp -r web/dist/browser "$OUT/web/dist/"
+
+          sed -i -E "s/^version '.*'/version '${{ steps.version.outputs.VERSION }}'/" "$OUT/fxmanifest.lua"
+
+          # FiveM only loads woff2, and the NUI never shows a favicon.
+          find "$OUT/web/dist/browser" -type f \( -name '*.eot' -o -name '*.ttf' -o -name '*.woff' -o -name 'favicon.ico' \) -delete
+          sed -i '/favicon\.ico/d' "$OUT/web/dist/browser/index.html"
+          rm -f "$OUT/media/.gitkeep"
+
+          for file in fxmanifest.lua config/config.lua client/main.lua server/main.lua server/discord.lua locales/en.json web/dist/browser/index.html media/logo.png; do
+            test -f "$OUT/$file" || { echo "::error::$file is missing from the release"; exit 1; }
+          done
+
+          (cd release && zip -qr "../$RESOURCE-${{ steps.version.outputs.VERSION }}.zip" "$RESOURCE")
+          unzip -l "$RESOURCE-${{ steps.version.outputs.VERSION }}.zip"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.VERSION }}
+          name: ${{ env.RESOURCE }} ${{ steps.version.outputs.VERSION }}
+          prerelease: ${{ steps.version.outputs.PRERELEASE }}
+          files: ${{ env.RESOURCE }}-${{ steps.version.outputs.VERSION }}.zip
+          generate_release_notes: true

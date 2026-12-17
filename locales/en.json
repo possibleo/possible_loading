@@ -1,0 +1,21 @@
+{
+  "ui.announcements": "Announcements",
+  "ui.play": "Play music",
+  "ui.pause": "Pause music",
+  "ui.tracks": "Tracks",
+  "ui.choose_track": "Choose a track",
+  "ui.volume": "Volume",
+  "ui.mute": "Mute",
+  "ui.unmute": "Unmute",
+  "ui.close": "Close",
+  "ui.full_rules": "Read the full rules",
+  "ui.stage_starting": "Starting the game",
+  "ui.stage_map_prepare": "Preparing the map",
+  "ui.stage_files": "Loading game files",
+  "ui.stage_map": "Loading the map",
+  "ui.stage_world": "Loading the world",
+  "ui.stage_session": "Joining the server",
+  "ui.stage_ready": "Ready",
+  "ui.stage_waiting": "Waiting for character selection",
+  "ui.stage_count": "Step %s of %s"
+}
