@@ -10,14 +10,13 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmItemImports } from '@spartan-ng/helm/item';
 import { HlmKbd } from '@spartan-ng/helm/kbd';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
-import { LinkIcon } from './handover';
 import { I18nService, TranslatePipe } from './i18n';
-import { ICONS, LINK_ICONS } from './icons';
+import { ICONS } from './icons';
+import { Link } from './link';
 import { LoadingStore, STAGES } from './loading.store';
 import { Music } from './music';
 import { Rules } from './rules';
@@ -360,8 +359,7 @@ export class KeyHints {
 @Component({
   selector: 'app-dock',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, HlmButton, HlmSeparator, Music, Rules],
-  providers: [provideIcons(ICONS)],
+  imports: [HlmSeparator, Link, Music, Rules],
   host: {
     class:
       'flex flex-wrap items-center justify-end gap-1.5 rounded-xl bg-card p-1.5 text-card-foreground shadow-xs ring-1 ring-foreground/10',
@@ -371,9 +369,7 @@ export class KeyHints {
       @if (link.icon === 'rules' && data.rules.length) {
         <app-rules [label]="link.label" [url]="link.url" />
       } @else {
-        <button hlmBtn variant="ghost" type="button" class="gap-1.5" (click)="data.open(link.url)">
-          <ng-icon [name]="icon(link.icon)" />{{ link.label }}
-        </button>
+        <app-link [label]="link.label" [url]="link.url" [icon]="link.icon" />
       }
     }
     @if (data.hasMusic) {
@@ -386,8 +382,4 @@ export class KeyHints {
 })
 export class Dock {
   protected readonly data = inject(ScreenData);
-
-  protected icon(name: LinkIcon | undefined): string {
-    return LINK_ICONS[name ?? 'website'] ?? 'lucideGlobe';
-  }
 }

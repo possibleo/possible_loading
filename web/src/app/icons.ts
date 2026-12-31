@@ -1,6 +1,8 @@
 import {
   lucideBookOpen,
   lucideCalendarDays,
+  lucideCheck,
+  lucideCopy,
   lucideHash,
   lucideMegaphone,
   lucideScrollText,
@@ -26,6 +28,8 @@ import { LinkIcon } from './handover';
 export const ICONS = {
   lucideBookOpen,
   lucideCalendarDays,
+  lucideCheck,
+  lucideCopy,
   lucideHash,
   lucideMegaphone,
   lucideScrollText,
